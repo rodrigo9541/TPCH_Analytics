@@ -1,0 +1,57 @@
+version: 2
+
+models:
+  - name: stg_tpch__orders
+    description: "Cleaned and renamed order headers from the TPC-H source."
+    columns:
+      - name: order_key
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests: [not_null]
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              values: ['O', 'F', 'P']
+      - name: order_date
+        data_tests: [not_null]
+
+  - name: stg_tpch__lineitems
+    description: "Cleaned and renamed line items from the TPC-H source."
+    columns:
+      - name: order_key
+        data_tests: [not_null]
+      - name: line_number
+        data_tests: [not_null]
+      - name: extended_price
+        data_tests: [not_null]
+
+  - name: stg_tpch__customers
+    description: "Cleaned and renamed customer records."
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: nation_key
+        data_tests: [not_null]
+
+  - name: stg_tpch__suppliers
+    description: "Cleaned and renamed supplier records."
+    columns:
+      - name: supplier_key
+        data_tests: [unique, not_null]
+      - name: nation_key
+        data_tests: [not_null]
+
+  - name: stg_tpch__nations
+    description: "Nation reference data."
+    columns:
+      - name: nation_key
+        data_tests: [unique, not_null]
+      - name: region_key
+        data_tests: [not_null]
+
+  - name: stg_tpch__regions
+    description: "Region reference data."
+    columns:
+      - name: region_key
+        data_tests: [unique, not_null]

@@ -1,0 +1,62 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: >
+      Customer dimension enriched with nation/region geography and
+      lifetime order metrics. One row per customer.
+    columns:
+      - name: customer_sk
+        description: "Surrogate key (SHA-256 hash of customer_key)."
+        data_tests: [unique, not_null]
+      - name: customer_key
+        description: "Natural key from source."
+        data_tests: [unique, not_null]
+      - name: customer_name
+        data_tests: [not_null]
+      - name: market_segment
+        data_tests: [not_null]
+      - name: nation_name
+        data_tests: [not_null]
+      - name: region_name
+        data_tests: [not_null]
+      - name: lifetime_revenue
+        data_tests: [not_null]
+
+  - name: dim_suppliers
+    description: >
+      Supplier dimension enriched with nation/region geography.
+      One row per supplier.
+    columns:
+      - name: supplier_sk
+        description: "Surrogate key (SHA-256 hash of supplier_key)."
+        data_tests: [unique, not_null]
+      - name: supplier_key
+        data_tests: [unique, not_null]
+      - name: supplier_name
+        data_tests: [not_null]
+
+  - name: fct_orders
+    description: >
+      Order-grain fact table. Each row is one order with aggregated
+      line item totals. Designed as the primary BI table for order
+      volume and revenue reporting.
+    columns:
+      - name: order_sk
+        description: "Surrogate key."
+        data_tests: [unique, not_null]
+      - name: order_key
+        data_tests: [unique, not_null]
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customers')
+              field: customer_key
+      - name: order_date
+        data_tests: [not_null]
+      - name: total_revenue
+        description: "Sum of line revenues (after discount, before tax)."
+        data_tests: [not_null]
+      - name: total_revenue_with_tax
+        data_tests: [not_null]

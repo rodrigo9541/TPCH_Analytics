@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: int_order_items_enriched
+    description: >
+      Line items joined to their order header. Computes line-level revenue
+      using the calculate_line_revenue macro so downstream marts share a
+      single definition of that metric.
+    columns:
+      - name: order_key
+        data_tests: [not_null]
+      - name: line_number
+        data_tests: [not_null]
+      - name: line_revenue
+        description: "extended_price * (1 - discount_percentage)"
+        data_tests: [not_null]
+      - name: line_revenue_with_tax
+        description: "line_revenue * (1 + tax_rate)"
+
+  - name: int_customer_order_summary
+    description: >
+      Customer-level aggregation of orders, revenue, and geography.
+      Used by dim_customers to avoid duplicating the join logic.
+    columns:
+      - name: customer_key
+        data_tests: [unique, not_null]
+      - name: total_revenue
+        data_tests: [not_null]

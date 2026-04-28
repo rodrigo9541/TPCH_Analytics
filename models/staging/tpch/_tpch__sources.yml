@@ -1,0 +1,62 @@
+version: 2
+
+sources:
+  - name: tpch
+    database: SNOWFLAKE_SAMPLE_DATA
+    schema: TPCH_SF1
+    description: "TPC-H benchmark dataset from Snowflake sample data — models a supply-chain order system."
+    tables:
+      - name: orders
+        description: "Customer order headers."
+        columns:
+          - name: o_orderkey
+            description: "Primary key."
+            data_tests: [unique, not_null]
+          - name: o_custkey
+            description: "Foreign key to customer."
+            data_tests: [not_null]
+          - name: o_orderstatus
+            description: "O=Open, F=Fulfilled, P=Partially fulfilled."
+            data_tests:
+              - accepted_values:
+                  values: ['O', 'F', 'P']
+          - name: o_orderdate
+            data_tests: [not_null]
+
+      - name: lineitem
+        description: "Individual line items belonging to an order."
+        columns:
+          - name: l_orderkey
+            description: "Foreign key to orders."
+            data_tests: [not_null]
+          - name: l_linenumber
+            description: "Position of the line within the order."
+            data_tests: [not_null]
+
+      - name: customer
+        description: "Customer master data."
+        columns:
+          - name: c_custkey
+            description: "Primary key."
+            data_tests: [unique, not_null]
+
+      - name: supplier
+        description: "Supplier master data."
+        columns:
+          - name: s_suppkey
+            description: "Primary key."
+            data_tests: [unique, not_null]
+
+      - name: nation
+        description: "Nation reference table."
+        columns:
+          - name: n_nationkey
+            description: "Primary key."
+            data_tests: [unique, not_null]
+
+      - name: region
+        description: "Region reference table."
+        columns:
+          - name: r_regionkey
+            description: "Primary key."
+            data_tests: [unique, not_null]
